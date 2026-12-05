@@ -1,0 +1,11 @@
+/**
+ * @module mux2
+ * @brief Multiplexador 2 para 1 parametrizavel em largura de bits.
+ */
+module mux2 #(parameter WIDTH = 8)
+             (input  [WIDTH-1:0] d0, d1,
+              input                    s,
+              output [WIDTH-1:0] y);
+
+    assign y = s ? d1 : d0;
+endmodule

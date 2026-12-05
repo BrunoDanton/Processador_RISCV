@@ -1,0 +1,168 @@
+# Problema Knapsack (Codeforces 1446A) em Assembly RISC-V (RV32I)
+
+.data
+weights: .space 2048            # pesos w[0..n-1] (ate 512 itens no .data)
+chosen:  .space 2048            # indices escolhidos (1-based)
+
+.text
+.globl main
+main:
+        # Inicializa sp = 0x3FFC caso nao tenha sido definido pelo ambiente
+        bne  sp, zero, sp_ok
+        lui  sp, 4
+        addi sp, sp, -4
+sp_ok:
+        # Carrega enderecos base dos vetores no .data
+        la   s7, weights
+        la   s8, chosen
+
+        # Le numero de casos de teste t
+        addi a7, zero, 5        # ecall 5: read_int
+        ecall
+        add  s0, a0, zero       # s0 = t
+
+case_loop:
+        beq  s0, zero, done     # se t == 0, encerra
+        addi s0, s0, -1         # t--
+
+        # Le n e W
+        addi a7, zero, 5
+        ecall
+        add  s1, a0, zero       # s1 = n
+
+        addi a7, zero, 5
+        ecall
+        add  s2, a0, zero       # s2 = W
+
+        # Calcula half = ceil(W / 2) = (W >> 1) + (W & 1)
+        srli s3, s2, 1
+        andi t0, s2, 1
+        add  s3, s3, t0
+
+        # Le os n pesos para o vetor weights[]
+        addi t0, zero, 0        # idx = 0
+read_weights:
+        bgeu t0, s1, call_rec   # se idx >= n, inicia recursao
+        addi a7, zero, 5
+        ecall
+        slli t1, t0, 2          # offset = idx * 4
+        add  t1, s7, t1         # addr = &weights[idx]
+        sw   a0, 0(t1)          # weights[idx] = w_i
+        addi t0, t0, 1          # idx++
+        jal  zero, read_weights
+
+call_rec:
+        # Chama solve_rec(i = 1, sum = 0)
+        addi s6, zero, 0        # cnt = 0
+        addi a0, zero, 1        # i = 1 (1-based)
+        addi a1, zero, 0        # sum = 0
+        jal  ra, solve_rec
+
+        # Se a0 == 0, nao ha solucao -> imprime -1\n
+        bne  a0, zero, print_sol
+        addi a0, zero, -1
+        addi a7, zero, 1        # ecall 1: print_int
+        ecall
+        addi a0, zero, 10       # '\n'
+        addi a7, zero, 11       # ecall 11: print_char
+        ecall
+        jal  zero, case_loop
+
+print_sol:
+        # Imprime m = cnt\n
+        add  a0, s6, zero
+        addi a7, zero, 1
+        ecall
+        addi a0, zero, 10       # '\n'
+        addi a7, zero, 11
+        ecall
+
+        # Imprime chosen[0..cnt-1] separados por espaco
+        addi t2, zero, 0        # k = 0
+print_loop:
+        bgeu t2, s6, print_nl
+        beq  t2, zero, no_space
+        addi a0, zero, 32       # ' '
+        addi a7, zero, 11
+        ecall
+no_space:
+        slli t1, t2, 2
+        add  t1, s8, t1
+        lw   a0, 0(t1)
+        addi a7, zero, 1
+        ecall
+        addi t2, t2, 1
+        jal  zero, print_loop
+
+print_nl:
+        addi a0, zero, 10       # '\n'
+        addi a7, zero, 11
+        ecall
+        jal  zero, case_loop
+
+done:
+        addi a7, zero, 10       # ecall 10: exit
+        ecall
+
+# ==============================================================================
+# int solve_rec(int i, unsigned int sum)
+#   a0 = i (indice 1-based do item atual)
+#   a1 = sum (soma acumulada ate o momento)
+#   Retorno: a0 = 1 se encontrou subconjunto em [half, W], 0 caso contrario.
+# ==============================================================================
+solve_rec:
+        # Caso base 1: se sum >= half, solucao completa!
+        bgeu a1, s3, rec_ok
+
+        # Caso base 2: se i > n (ou seja, n < i), sem solucao
+        bltu s1, a0, rec_fail
+
+        # Empilha ra e a0 (i) para chamada recursiva
+        addi sp, sp, -8
+        sw   ra, 4(sp)
+        sw   a0, 0(sp)
+
+        # Carrega w = weights[i - 1]
+        addi t0, a0, -1
+        slli t0, t0, 2
+        add  t0, s7, t0
+        lw   t1, 0(t0)          # t1 = w_i
+
+        # Caso 1: w_i > W -> ignora item i e chama solve_rec(i + 1, sum)
+        bltu s2, t1, rec_skip
+
+        # Caso 2: half <= w_i <= W -> solucao com item unico!
+        bgeu t1, s3, rec_single
+
+        # Caso 3: w_i < half -> adiciona item i em chosen[cnt] e chama solve_rec(i + 1, sum + w_i)
+        slli t2, s6, 2
+        add  t2, s8, t2
+        sw   a0, 0(t2)          # chosen[cnt] = i
+        addi s6, s6, 1          # cnt++
+        addi a0, a0, 1          # i + 1
+        add  a1, a1, t1         # sum + w_i
+        jal  ra, solve_rec
+        jal  zero, rec_epilogue
+
+rec_skip:
+        addi a0, a0, 1          # i + 1 (sum inalterado)
+        jal  ra, solve_rec
+        jal  zero, rec_epilogue
+
+rec_single:
+        sw   a0, 0(s8)          # chosen[0] = i
+        addi s6, zero, 1        # cnt = 1
+        addi a0, zero, 1        # retorna 1 (sucesso)
+
+rec_epilogue:
+        lw   ra, 4(sp)          # restaura ra da pilha
+        addi sp, sp, 8          # libera quadro de pilha
+        jalr zero, 0(ra)        # ret
+
+rec_ok:
+        addi a0, zero, 1
+        jalr zero, 0(ra)
+
+rec_fail:
+        addi a0, zero, 0
+        jalr zero, 0(ra)
