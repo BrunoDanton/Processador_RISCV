@@ -1,0 +1,7 @@
+{
+  "files.associations": {
+    "*.v": "verilog",
+    "*.vh": "verilog"
+  },
+  "verilog.linting.linter": "iverilog"
+}
