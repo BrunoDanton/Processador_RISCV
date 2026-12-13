@@ -39,11 +39,13 @@ Implementação em Assembly RV32I do problema **Knapsack (Codeforces 1446A)**: e
 
 ## Como Testar
 
-Execute a partir da raiz do projeto (no Linux/macOS, dê permissão com `chmod +x scripts/*.sh`):
+Execute a partir da raiz do projeto usando o `Makefile` (no Windows com MinGW, use `mingw32-make`):
 
-| Teste | Windows (PowerShell) | Linux / macOS |
+| Teste | Makefile | Scripts diretos (PowerShell / Bash) |
 | :--- | :--- | :--- |
-| **Unitários + Integração** | `.\scripts\run_tests.ps1` *(ou `-Module alu`)* | `./scripts/run_tests.sh` *(ou `alu`)* |
-| **Knapsack (automatizado)** | `.\scripts\run_knapsack_a.ps1` | `./scripts/run_knapsack_a.sh` |
-| **Knapsack (arquivo)** | `.\scripts\run_knapsack.ps1 -InputFile programas/knapsack_input.txt` | `./scripts/run_knapsack.sh programas/knapsack_input.txt` |
-| **Knapsack (teclado)** | `.\scripts\run_knapsack.ps1` | `./scripts/run_knapsack.sh` |
+| **Tudo (unit + int + knapsack)** | `make all` | — |
+| **Unitários + Integração** | `make tests` *(ou `MODULE=alu`)* | `.\scripts\run_tests.ps1` / `./scripts/run_tests.sh` |
+| **Knapsack (automatizado)** | `make knapsack-test` | `.\scripts\run_knapsack_a.ps1` / `./scripts/run_knapsack_a.sh` |
+| **Knapsack (arquivo)** | `make knapsack INPUT=programas/knapsack_input.txt` | `.\scripts\run_knapsack.ps1 -InputFile programas/knapsack_input.txt` |
+| **Knapsack (teclado)** | `make knapsack` | `.\scripts\run_knapsack.ps1` / `./scripts/run_knapsack.sh` |
+| **Limpar compilados** | `make clean` | — |
