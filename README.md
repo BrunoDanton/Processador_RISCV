@@ -41,11 +41,11 @@ Implementação em Assembly RV32I do problema **Knapsack (Codeforces 1446A)**: e
 
 Execute a partir da raiz do projeto usando o `Makefile` (no Windows com MinGW, use `mingw32-make`):
 
-| Teste | Makefile | Scripts diretos (PowerShell / Bash) |
-| :--- | :--- | :--- |
-| **Tudo (unit + int + knapsack)** | `make all` | — |
-| **Unitários + Integração** | `make tests` *(ou `MODULE=alu`)* | `.\scripts\run_tests.ps1` / `./scripts/run_tests.sh` |
-| **Knapsack (automatizado)** | `make knapsack-test` | `.\scripts\run_knapsack_a.ps1` / `./scripts/run_knapsack_a.sh` |
-| **Knapsack (arquivo)** | `make knapsack INPUT=programas/knapsack_input.txt` | `.\scripts\run_knapsack.ps1 -InputFile programas/knapsack_input.txt` |
-| **Knapsack (teclado)** | `make knapsack` | `.\scripts\run_knapsack.ps1` / `./scripts/run_knapsack.sh` |
-| **Limpar compilados** | `make clean` | — |
+| Teste | Comando |
+| :--- | :--- |
+| **Tudo (unit + int + knapsack)** | `make all` |
+| **Unitários + Integração** | `make tests` *(ou `make tests MODULE=alu`)* |
+| **Knapsack (automatizado)** | `make knapsack-test` |
+| **Knapsack (arquivo)** | `make knapsack INPUT=programas/knapsack_input.txt` |
+| **Knapsack (teclado)** | `make knapsack` |
+| **Limpar compilados** | `make clean` |
